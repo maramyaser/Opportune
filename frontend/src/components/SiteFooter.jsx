@@ -19,8 +19,13 @@ export default function SiteFooter() {
 
         <nav className="site-footer-links" aria-label="Footer navigation">
           <span>Useful links</span>
-          <a href="/privacy">Privacy Policy</a>
-          <a href="/cookies">Cookie Policy</a>
+          <a href="/privacy" onClick={rememberReturnPage}>
+  Privacy Policy
+</a>
+
+<a href="/cookies" onClick={rememberReturnPage}>
+  Cookie Policy
+</a>
           <a href="/help">Help &amp; Tips</a>
           <a href="/">Opportune Homepage</a>
         </nav>

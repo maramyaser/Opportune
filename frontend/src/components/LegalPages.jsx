@@ -8,6 +8,10 @@ const CONTACT_EMAIL = 'opportunesupport@gmail.com'
 const LAST_UPDATED = 'November 2, 2026'
 
 function LegalLayout({ title, description, icon: Icon, children }) {
+  const backHref =
+  sessionStorage.getItem('opportune_legal_return') === '/dashboard'
+    ? '/dashboard'
+    : '/'
   return (
     <div className="legal-page">
       <header className="legal-navbar">
@@ -15,9 +19,12 @@ function LegalLayout({ title, description, icon: Icon, children }) {
           <CalendarDays size={23} />
           <span>opportune.</span>
         </a>
-        <a href="/" className="legal-home">
-          <ArrowLeft size={17} /> Back to home
-        </a>
+        <a href={backHref} className="legal-home">
+  <ArrowLeft size={17} />
+  {backHref === '/dashboard'
+    ? 'Back to dashboard'
+    : 'Back to home'}
+</a>
       </header>
 
       <main className="legal-container">
