@@ -26,9 +26,6 @@ export default function DashboardOverview({
     <>
       <section className="welcome-row">
         <div>
-          <div className="eyebrow">
-            <Sparkles size={15} /> YOUR LITTLE LAUNCHPAD
-          </div>
           <h1>
             Your next big thing <span>starts here.</span>
           </h1>
@@ -48,9 +45,6 @@ export default function DashboardOverview({
 
       <section className="hero-banner">
         <div className="hero-copy">
-          <span className="hero-pill">
-            <Sparkles size={14} /> YOUR OPPORTUNITY ASSISTANT
-          </span>
           <h2>Found something exciting?</h2>
           <p>
             Drop the link. Let AI do the reading.

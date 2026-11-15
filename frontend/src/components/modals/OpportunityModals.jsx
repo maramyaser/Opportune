@@ -28,7 +28,7 @@ export default function OpportunityModals({
               <div>
                 <div className="eyebrow"><Sparkles size={15} /> YOUR OPPORTUNITY ASSISTANT</div>
                 <h2 id="add-modal-title" style={{ margin: '10px 0 6px' }}>{editingOpportunityId !== null ? 'Edit opportunity' : draft ? 'Review the details' : 'Track an opportunity'}</h2>
-                <p style={{ marginTop: 0 }}>{editingOpportunityId !== null ? 'Update the details for this opportunity.' : 'Paste a link or text. AI will help identify the important details.'}</p>
+                <p style={{ marginTop: 0 }}>{editingOpportunityId !== null ? 'Update the details for this opportunity.' : 'Paste a link or text. AI will help identify the important details. currently in beta, social media links not supported'}</p>
               </div>
               <button className="icon-button" aria-label="Close" onClick={closeOpportunityForm} disabled={extracting || saving}><X size={19} /></button>
             </div>
