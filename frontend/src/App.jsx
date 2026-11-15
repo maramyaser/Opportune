@@ -195,7 +195,13 @@ useEffect(() => {
 
 
 useEffect(() => {
-  if (isLandingPage || isLegalPage || isHelpPage || !isKnownPath) {
+  if (
+  isLandingPage ||
+  isLegalPage ||
+  isHelpPage ||
+  currentPath === '/login' ||
+  !isKnownPath
+) {
   setCheckingSession(false)
   return
 }
