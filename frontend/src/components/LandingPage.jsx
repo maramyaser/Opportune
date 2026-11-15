@@ -56,41 +56,16 @@ const features = [
 
 const plans = [
   {
-    name: 'Free',
+    name: 'Free Beta',
     price: '$0',
-    description: 'Start organizing opportunities today.',
+    description: 'All current Opportune features are free during beta testing.',
     features: [
       'Save and track opportunities',
-      'AI-assisted extraction',
+      'AI-powered opportunity extraction',
       'Deadline email reminders',
       'Personal notes and reminders',
     ],
     available: true,
-  },
-  {
-    name: 'Student Plus',
-    price: '$3',
-    description: 'A proposed plan for active applicants.',
-    features: [
-      'Everything in Free',
-      'Higher AI extraction allowances',
-      'Enhanced planning tools',
-      'More customization options',
-    ],
-    available: false,
-    featured: true,
-  },
-  {
-    name: 'Pro',
-    price: '$7',
-    description: 'A proposed plan for power users.',
-    features: [
-      'Everything in Student Plus',
-      'Advanced application insights',
-      'Export and integration options',
-      'Priority support options',
-    ],
-    available: false,
   },
 ]
 
@@ -345,8 +320,14 @@ export default function LandingPage({ onSignIn, onGetStarted }) {
         <section className="landing-pricing" id="pricing" aria-labelledby="pricing-heading">
           <div className="landing-section-heading">
             <span className="landing-section-tag">PLANS & PRICING</span>
-            <h2 id="pricing-heading">Start free. Grow at your pace.</h2>
-            <p>Opportune is free to get started. Paid plans below are concepts we're exploring for the future.</p>
+            <h2 id="pricing-heading">
+  Everything you need. Completely free.
+</h2>
+<p>
+  Enjoy all current Opportune features during beta testing.
+  No subscription or payment required.
+</p>
+
           </div>
           <div className="landing-pricing-grid">
             {plans.map((plan) => (
@@ -370,7 +351,11 @@ export default function LandingPage({ onSignIn, onGetStarted }) {
               </article>
             ))}
           </div>
-          <p className="landing-pricing-note"><ShieldCheck size={16} /> No paid subscriptions or checkout are available yet. Plans and prices may change.</p>
+          <p className="landing-pricing-note">
+  <ShieldCheck size={16} />
+  Opportune is currently free during beta.
+  Future pricing, if introduced, will be announced clearly.
+</p>
         </section>
 
         <section className="landing-cta">

@@ -3,6 +3,14 @@ import { Sparkles } from 'lucide-react'
 import './SiteFooter.css'
 
 export default function SiteFooter() {
+  const rememberReturnPage = () => {
+  sessionStorage.setItem(
+    'opportune_legal_return',
+    window.location.pathname === '/dashboard'
+      ? '/dashboard'
+      : '/'
+  )
+}
   return (
     <footer className="site-footer">
       <div className="site-footer-inner">

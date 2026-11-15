@@ -1007,3 +1007,8 @@
     transition-duration: .01ms !important;
   }
 }
+
+.landing-pricing-grid {
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+}
