@@ -321,7 +321,7 @@ export default function HelpSupport() {
             {loading ? (
               <>
                 Sending...
-                <span aria-hidden="true"> ⏳</span>
+                <span aria-hidden="true"></span>
               </>
             ) : (
               <>
