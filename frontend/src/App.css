@@ -1978,3 +1978,23 @@ p {
   color: currentColor;
   opacity: 0.45;
 }
+
+/* Keep the entire sidebar accessible on all screen sizes */
+.sidebar {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #a8dcd5 transparent;
+}
+
+.sidebar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+  background: #a8dcd5;
+  border-radius: 20px;
+}
