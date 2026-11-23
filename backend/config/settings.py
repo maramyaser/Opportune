@@ -282,6 +282,8 @@ SIMPLE_JWT = {
 # Trusted production frontend.
 PRODUCTION_ORIGINS = [
     "https://opportune.site",
+    "https://www.opportune.site",
+
 ]
 
 # Additional origins permitted only during development.
