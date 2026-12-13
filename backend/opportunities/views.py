@@ -7,11 +7,18 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework.permissions import AllowAny
-from rest_framework.parsers import JSONParser
+from rest_framework.parsers import (
+    JSONParser,
+    MultiPartParser,
+    FormParser,
+)
 from rest_framework.throttling import AnonRateThrottle
 from rest_framework.exceptions import Throttled
 from rest_framework.throttling import SimpleRateThrottle
-
+from .services.image_extractor import (
+    prepare_image,
+    ImageExtractionError,
+)
 from .models import Opportunity
 from .serializers import OpportunitySerializer
 from .services.page_extractor import (
@@ -47,102 +54,168 @@ class OpportunityViewSet(viewsets.ModelViewSet):
 # AI OPPORTUNITY EXTRACTION
 # ========================================
 
+
 class OpportunityExtractView(APIView):
     permission_classes = [IsAuthenticated]
+
+    parser_classes = [
+        JSONParser,
+        MultiPartParser,
+        FormParser,
+    ]
 
     def post(self, request):
         url = request.data.get("url", "")
         pasted_text = request.data.get("text", "")
+        uploaded_image = request.FILES.get("image")
 
-        if not isinstance(url, str) or not isinstance(pasted_text, str):
-             return Response( {"detail": "URL and text must be strings."},
-                               status=400,
-        )
+        # Validate text input types.
+        if not isinstance(url, str) or not isinstance(
+            pasted_text, str
+        ):
+            return Response(
+                {"detail": "URL and text must be strings."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         url = url.strip()
         pasted_text = pasted_text.strip()
 
-        if not url and not pasted_text:
-             return Response(  {"detail": "Provide an opportunity URL or pasted text."},
-                     status=400,
-             )
+        # Allow only one extraction input.
+        input_count = sum([
+            bool(url),
+            bool(pasted_text),
+            uploaded_image is not None,
+        ])
 
-        if url and pasted_text:
-              return Response(
-                 {
-                      "detail": "Please provide either a URL or pasted text, not both.",
-                       "code": "multiple_inputs",
-                   },
-                   status=400,
-          )
+        if input_count == 0:
+            return Response(
+                {
+                    "detail": (
+                        "Provide an opportunity URL, "
+                        "pasted text, or an image."
+                    ),
+                    "code": "missing_input",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if input_count > 1 or len(
+            request.FILES.getlist("image")
+        ) > 1:
+            return Response(
+                {
+                    "detail": (
+                        "Provide only one URL, text, or image."
+                    ),
+                    "code": "multiple_inputs",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
 
         total_start = time.perf_counter()
 
         try:
             # ----------------------------------------
-            # STEP 1: FETCH OPPORTUNITY CONTENT
+            # STEP 1: PREPARE SOURCE CONTENT
             # ----------------------------------------
+
             fetch_start = time.perf_counter()
 
-            if url:
+            source_text = ""
+            source_url = ""
+            page_title = ""
+            image_data = None
+
+            if uploaded_image is not None:
+                image_data = prepare_image(
+                    uploaded_image
+                )
+                input_type = "image"
+
+            elif url:
                 page = extract_page_text(url)
 
                 source_text = page["text"]
                 source_url = page["source_url"]
+                page_title = page["page_title"]
+
+                input_type = "url"
+
             else:
                 source_text = pasted_text[:20000]
-                source_url = ""
+                input_type = "text"
 
             fetch_duration = (
                 time.perf_counter() - fetch_start
             )
 
             # ----------------------------------------
-            # STEP 2: EXTRACT DETAILS WITH GEMINI
+            # STEP 2: EXTRACT WITH GEMINI
             # ----------------------------------------
+
             ai_start = time.perf_counter()
 
-            result = extract_opportunity_details(
-                page_text=source_text,
-                source_url=source_url,
-            )
+            if image_data is not None:
+                result = extract_opportunity_details(
+                    image_bytes=image_data["image_bytes"],
+                    mime_type=image_data["mime_type"],
+                )
+
+            else:
+                result = extract_opportunity_details(
+                    page_text=source_text,
+                    source_url=source_url,
+                )
 
             ai_duration = (
                 time.perf_counter() - ai_start
             )
 
-            # Use the website title if AI leaves it empty.
-            if url:
+            # Use the website title when necessary.
+            if input_type == "url":
                 result["title"] = (
-                    result["title"] or page["page_title"]
+                    result.get("title") or page_title
                 )
 
+            result["input_type"] = input_type
+
             # ----------------------------------------
-            # STEP 3: MEASURE TOTAL BACKEND TIME
+            # STEP 3: PERFORMANCE LOGGING
             # ----------------------------------------
+
             total_duration = (
                 time.perf_counter() - total_start
             )
 
-            logger.debug(
-                "[EXTRACTION PERFORMANCE] "
-                "Fetch: %.2fs | AI: %.2fs | Total: %.2fs",
+            logger.info(
+                "[EXTRACTION] Type: %s | "
+                "Preparation: %.2fs | AI: %.2fs | "
+                "Total: %.2fs",
+                input_type,
                 fetch_duration,
                 ai_duration,
                 total_duration,
             )
 
             # ----------------------------------------
-            # STEP 4: RETURN EXTRACTED INFORMATION
+            # STEP 4: RETURN EXTRACTED DETAILS
             # ----------------------------------------
+
             return Response(
                 result,
                 status=status.HTTP_200_OK,
             )
 
-        # ----------------------------------------
-        # WEBSITE EXTRACTION ERROR
-        # ----------------------------------------
+        except ImageExtractionError as exc:
+            return Response(
+                {
+                    "detail": str(exc),
+                    "code": "image_extraction_failed",
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
         except PageExtractionError as exc:
             return Response(
                 {
@@ -152,21 +225,22 @@ class OpportunityExtractView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # ----------------------------------------
-        # INVALID EXTRACTION DATA
-        # ----------------------------------------
-        except ValueError as exc:
+        except ValueError:
+            logger.warning(
+                "Invalid opportunity extraction data."
+            )
+
             return Response(
                 {
-                    "detail": str(exc),
+                    "detail": (
+                        "The opportunity details could not "
+                        "be extracted correctly."
+                    ),
                     "code": "invalid_extraction",
                 },
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # ----------------------------------------
-        # AI SERVICE ERROR
-        # ----------------------------------------
         except RuntimeError:
             logger.warning(
                 "AI extraction request failed."
