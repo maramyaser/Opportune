@@ -119,19 +119,65 @@ export async function getOpportunities() {
 }
 
 // Extract opportunity details from URL or text.
+
 export async function extractOpportunity({
   url,
   text,
+  image,
 } = {}) {
-  const payload = url ? { url } : { text }
+  const cleanUrl = url?.trim() || ''
+  const cleanText = text?.trim() || ''
+
+  const inputCount = [
+    Boolean(cleanUrl),
+    Boolean(cleanText),
+    Boolean(image),
+  ].filter(Boolean).length
+
+  if (inputCount !== 1) {
+    throw new Error(
+      'Provide only one URL, text, or image.'
+    )
+  }
+
+  let payload
+  let config = {
+    timeout: 90000,
+  }
+
+  // Image extraction.
+  if (image) {
+    payload = new FormData()
+    payload.append('image', image)
+
+    config.headers = {
+      'Content-Type': undefined,
+    }
+  }
+
+  // URL extraction.
+  else if (cleanUrl) {
+    payload = {
+      url: cleanUrl,
+    }
+  }
+
+  // Pasted text extraction.
+  else {
+    payload = {
+      text: cleanText,
+    }
+  }
 
   const response = await api.post(
     '/opportunities/extract/',
-    payload
+    payload,
+    config
   )
 
   return response.data
 }
+
 
 // Save a new opportunity.
 export async function createOpportunity(opportunity) {
