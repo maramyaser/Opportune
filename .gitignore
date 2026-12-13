@@ -21,6 +21,7 @@ env/
 db.sqlite3
 media/
 staticfiles/
+*.sqlite3
 
 # Testing and coverage
 .coverage
