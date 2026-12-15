@@ -6,9 +6,12 @@ from opportunities.views import PublicOpportunityPreviewView
 
 
 urlpatterns = [
+
     path(
         "api/opportunities/preview/",
+
         PublicOpportunityPreviewView.as_view(),
+
         name="public-opportunity-preview",
     ),
 
@@ -40,5 +43,10 @@ urlpatterns = [
     path(
         "api/",
         include("profiles.urls"),
+    ),
+
+    path(
+        "api/",
+        include("discovery.urls"),
     ),
 ]

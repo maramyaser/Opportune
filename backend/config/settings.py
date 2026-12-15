@@ -88,6 +88,7 @@ INSTALLED_APPS = [
     'django_otp.plugins.otp_static',
     'notes',
     'profiles',
+    'discovery',
 
 ]
 
@@ -395,3 +396,17 @@ LOGGING = {
         },
     },
 }
+
+# ========================================
+# AI OPPORTUNITY DISCOVERY
+# ========================================
+
+DISCOVERY_GEMINI_MODEL = "gemini-3.5-flash-lite"
+
+DISCOVERY_MAX_RESULTS = 8
+
+DISCOVERY_DAILY_SEARCH_LIMIT = 3
+
+DISCOVERY_GLOBAL_DAILY_LIMIT = 100
+
+DISCOVERY_SEARCH_TIMEOUT = 45000
