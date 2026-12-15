@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import NotFound from './components/404'
 import LandingPage from './components/LandingPage'
 import { PrivacyPolicy, CookiePolicy } from './components/LegalPages'
+import ProfilePage from './components/profile/ProfilePage'
 
 import {
   Bookmark,
@@ -1380,11 +1381,13 @@ function App() {
         />
 
         {activeNav === 'Help & tips' ? (
-          <HelpSupport />
-        ) : activeNav === 'My Notes' ? (
-          <NotesPage />
-        ) : (
-          <div className="dashboard-content">
+  <HelpSupport />
+) : activeNav === 'My Notes' ? (
+  <NotesPage />
+) : activeNav === 'My Profile' ? (
+  <ProfilePage />
+) : (
+  <div className="dashboard-content">
             <div className="dashboard-content">
               <DashboardOverview
                 notice={notice}

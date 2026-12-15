@@ -1,4 +1,6 @@
+
 import { useState } from 'react'
+
 import {
   AlarmClock,
   ArrowRight,
@@ -12,6 +14,7 @@ import {
   Mail,
   Sparkles,
   NotebookPen,
+  UserRound,
 } from 'lucide-react'
 
 import EmailReminderCard from '../EmailReminderCard'
@@ -23,11 +26,15 @@ export default function Sidebar({
   openAddModal,
   handleLogout,
 }) {
-  const [showEmailReminder, setShowEmailReminder] = useState(false)
+  const [showEmailReminder, setShowEmailReminder] =
+    useState(false)
 
   return (
     <>
       <aside className="sidebar">
+
+        {/* BRAND */}
+
         <a
           className="brand"
           href="#home"
@@ -35,8 +42,14 @@ export default function Sidebar({
           onClick={() => handleNav('Dashboard')}
         >
           <span className="brand-mark">
-            <CalendarDays size={25} strokeWidth={2.7} />
-            <span className="brand-spark">✦</span>
+            <CalendarDays
+              size={25}
+              strokeWidth={2.7}
+            />
+
+            <span className="brand-spark">
+              ✦
+            </span>
           </span>
 
           <span>
@@ -45,66 +58,175 @@ export default function Sidebar({
           </span>
         </a>
 
-        <div className="sidebar-label">WORKSPACE</div>
+        {/* WORKSPACE NAVIGATION */}
 
-        <nav className="nav-list" aria-label="Main navigation">
+        <div className="sidebar-label">
+          WORKSPACE
+        </div>
+
+        <nav
+          className="nav-list"
+          aria-label="Main navigation"
+        >
           {[
-            { name: 'Dashboard', icon: LayoutDashboard },
-            { name: 'My opportunities', icon: Bookmark },
-            { name: 'My Notes', icon: NotebookPen },
-            { name: 'Deadlines', icon: AlarmClock },
+            {
+              name: 'Dashboard',
+              icon: LayoutDashboard,
+            },
+            {
+              name: 'My opportunities',
+              icon: Bookmark,
+            },
+            {
+              name: 'My Notes',
+              icon: NotebookPen,
+            },
+            {
+              name: 'Deadlines',
+              icon: AlarmClock,
+            },
           ].map(({ name, icon: Icon }) => (
             <button
               key={name}
-              className={`nav-item ${activeNav === name ? 'active' : ''}`}
+              type="button"
+              className={`nav-item ${
+                activeNav === name
+                  ? 'active'
+                  : ''
+              }`}
+              aria-current={
+                activeNav === name
+                  ? 'page'
+                  : undefined
+              }
               onClick={() => handleNav(name)}
             >
               <Icon size={19} />
+
               <span>{name}</span>
 
               {name === 'Deadlines' && (
-                <span className="nav-count">{totalClosingSoon}</span>
+                <span className="nav-count">
+                  {totalClosingSoon}
+                </span>
               )}
             </button>
           ))}
         </nav>
 
-        <div className="sidebar-label second-label">YOUR SPACE</div>
+        {/* PERSONAL SPACE */}
 
-        <nav className="nav-list" aria-label="Your saved items">
+        <div className="sidebar-label second-label">
+          YOUR SPACE
+        </div>
+
+        <nav
+          className="nav-list"
+          aria-label="Your personal space"
+        >
+          {/* FAVORITES */}
+
           <button
-            className={`nav-item ${activeNav === 'Favorites' ? 'active' : ''}`}
-            onClick={() => handleNav('Favorites')}
+            type="button"
+            className={`nav-item ${
+              activeNav === 'Favorites'
+                ? 'active'
+                : ''
+            }`}
+            aria-current={
+              activeNav === 'Favorites'
+                ? 'page'
+                : undefined
+            }
+            onClick={() =>
+              handleNav('Favorites')
+            }
           >
             <Heart size={19} />
             <span>Favorites</span>
           </button>
 
+          {/* DOCUMENTS */}
+
           <button
-            className={`nav-item ${activeNav === 'Documents' ? 'active' : ''}`}
-            onClick={() => handleNav('Documents')}
+            type="button"
+            className={`nav-item ${
+              activeNav === 'Documents'
+                ? 'active'
+                : ''
+            }`}
+            aria-current={
+              activeNav === 'Documents'
+                ? 'page'
+                : undefined
+            }
+            onClick={() =>
+              handleNav('Documents')
+            }
           >
             <FileText size={19} />
             <span>Documents</span>
           </button>
+
+          {/* MY PROFILE */}
+
+          <button
+            type="button"
+            className={`nav-item ${
+              activeNav === 'My Profile'
+                ? 'active'
+                : ''
+            }`}
+            aria-current={
+              activeNav === 'My Profile'
+                ? 'page'
+                : undefined
+            }
+            onClick={() =>
+              handleNav('My Profile')
+            }
+          >
+            <UserRound size={19} />
+            <span>My Profile</span>
+          </button>
         </nav>
 
-        <div className="sidebar-bottom">
-          <div className="mascot-card">
-            <div className="mascot-star">✦</div>
-            <Sparkles size={24} />
-            <strong>Big dreams?</strong>
-            <span>Let's keep track of every single one.</span>
+        {/* SIDEBAR BOTTOM */}
 
-            <button onClick={openAddModal}>
-              Add one <ArrowRight size={15} />
+        <div className="sidebar-bottom">
+
+          {/* ADD OPPORTUNITY */}
+
+          <div className="mascot-card">
+            <div className="mascot-star">
+              ✦
+            </div>
+
+            <Sparkles size={24} />
+
+            <strong>Big dreams?</strong>
+
+            <span>
+              Let's keep track of every single one.
+            </span>
+
+            <button
+              type="button"
+              onClick={openAddModal}
+            >
+              Add one
+              <ArrowRight size={15} />
             </button>
           </div>
+
+          {/* EMAIL REMINDERS */}
 
           <button
             type="button"
             className="email-reminder-cta"
-            onClick={() => setShowEmailReminder(true)}
+            onClick={() =>
+              setShowEmailReminder(true)
+            }
             aria-haspopup="dialog"
             aria-expanded={showEmailReminder}
           >
@@ -113,24 +235,46 @@ export default function Sidebar({
             </span>
 
             <span>
-              <strong>Stay notified, don't miss out!</strong>
-              <small>Link your email for deadline reminders.</small>
+              <strong>
+                Stay notified, don't miss out!
+              </strong>
+
+              <small>
+                Link your email for deadline reminders.
+              </small>
             </span>
 
-            <span aria-hidden="true">→</span>
+            <span aria-hidden="true">
+              →
+            </span>
           </button>
 
+          {/* HELP AND TIPS */}
+
           <button
+            type="button"
             className={`nav-item help-item ${
-              activeNav === 'Help & tips' ? 'active' : ''
+              activeNav === 'Help & tips'
+                ? 'active'
+                : ''
             }`}
-            onClick={() => handleNav('Help & tips')}
+            aria-current={
+              activeNav === 'Help & tips'
+                ? 'page'
+                : undefined
+            }
+            onClick={() =>
+              handleNav('Help & tips')
+            }
           >
             <CircleHelp size={19} />
             <span>Help & tips</span>
           </button>
 
+          {/* LOGOUT */}
+
           <button
+            type="button"
             className="profile profile-button"
             onClick={handleLogout}
             title="Sign out"
@@ -139,17 +283,27 @@ export default function Sidebar({
 
             <div className="profile-copy">
               <strong>Opportunity hunter</strong>
-              <span>Sign out of Opportune</span>
+
+              <span>
+                Sign out of Opportune
+              </span>
             </div>
 
-            <LogOut size={17} className="logout-icon" />
+            <LogOut
+              size={17}
+              className="logout-icon"
+            />
           </button>
         </div>
       </aside>
 
+      {/* EMAIL REMINDER MODAL */}
+
       {showEmailReminder && (
         <EmailReminderCard
-          onClose={() => setShowEmailReminder(false)}
+          onClose={() =>
+            setShowEmailReminder(false)
+          }
         />
       )}
     </>
